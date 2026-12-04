@@ -25,15 +25,19 @@ clock = pygame.time.Clock()                    # Controls how fast the loop runs
 click_img = pygame.image.load("pete.png")
 logo_img = pygame.image.load("Store.png")
 click_img = pygame.transform.scale(click_img, (300, 261))
+crystal_img = pygame.image.load("crystal.png")
+
+bg_music = pygame.mixer.Sound("cave-by-nojisuma.mp3")
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
 click_rect = click_img.get_rect(topleft=(150, 30))    # Pete sits near the top
 logo_rect = logo_img.get_rect(topleft=(180, 540))     # Logo sits below the text
+crystal_rect = crystal_img.get_rect(topleft=(60,240))  # Crystal goes:
 
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned
-ppc = 1       # Points Per Click, how much each click is worth
+ppc = 90       # Points Per Click, how much each click is worth
 cost = 100    # How much the next upgrade costs
 
 # === MAIN GAME LOOP ===
@@ -46,7 +50,7 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False                  # Player clicked the X to close the window
-
+        
         if event.type == pygame.MOUSEBUTTONDOWN:
             # Did the player click on Pete?
             # collidepoint checks if the mouse position is inside the rect.
@@ -59,9 +63,14 @@ while running:
                 ppc = ppc + 1                # Each click is now worth one more point
                 cost = int(cost * 1.5)       # NEW: next upgrade costs 50 percent more
 
+            if crystal_rect.collidepoint(event.pos):
+                score = (score * 1.5) // 1
+
+    bg_music.play(loops=True) # plays song forever
+
     # --- Draw everything to the screen ---
     # Always fill the background first, otherwise old frames stay visible.
-    screen.fill((255, 255, 255))             # White. Colors are (Red, Green, Blue).
+    screen.fill((145, 145, 167))             # White. Colors are (Red, Green, Blue).
 
     # blit means "paste this image onto the screen at this position".
     screen.blit(click_img, click_rect)
@@ -75,6 +84,10 @@ while running:
     # Only show the logo (the upgrade button) when the player can afford it.
     if score >= cost:                                               # NEW
         screen.blit(logo_img, logo_rect)                            # CHANGED: indented
+
+    if score >= 250 & cost >= 200:
+        screen.blit(crystal_img, crystal_rect)
+
 
     # Tell PyGame to actually show everything we just drew this frame.
     pygame.display.flip()
