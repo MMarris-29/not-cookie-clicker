@@ -26,14 +26,16 @@ click_img = pygame.image.load("pete.png")
 logo_img = pygame.image.load("Store.png")
 click_img = pygame.transform.scale(click_img, (300, 261))
 crystal_img = pygame.image.load("crystal.png")
+axe_img = pygame.image.load("picaxe.png")
 
 bg_music = pygame.mixer.Sound("cave-by-nojisuma.mp3")
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
 click_rect = click_img.get_rect(topleft=(150, 30))    # Pete sits near the top
-logo_rect = logo_img.get_rect(topleft=(180, 540))     # Logo sits below the text
-crystal_rect = crystal_img.get_rect(topleft=(60,240))  # Crystal goes:
+logo_rect = logo_img.get_rect(topleft=(-10, 500))     # Logo sits below the text
+crystal_rect = crystal_img.get_rect(topleft=(60,240))  # Crystal position
+axe_rect = axe_img.get_rect(topleft=(420,260))  # Picaxe position
 
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned
@@ -64,7 +66,10 @@ while running:
                 cost = int(cost * 1.5)       # NEW: next upgrade costs 50 percent more
 
             if crystal_rect.collidepoint(event.pos):
-                score = (score * 1.5) // 1
+                score = (score * 1.05) // 1
+
+            if axe_rect.collidepoint(event.pos):
+                cost = (cost / 1.05) // 1
 
     bg_music.play(loops=True) # plays song forever
 
@@ -85,10 +90,11 @@ while running:
     if score >= cost:                                               # NEW
         screen.blit(logo_img, logo_rect)                            # CHANGED: indented
 
-    if score >= 250 & cost >= 200:
+    if int(score) >= 250 & int(cost) >= 200:
         screen.blit(crystal_img, crystal_rect)
 
-
+    if int(cost) >= 3000 & int(score) >= 2000:
+        screen.blit(axe_img, axe_rect)
     # Tell PyGame to actually show everything we just drew this frame.
     pygame.display.flip()
 
